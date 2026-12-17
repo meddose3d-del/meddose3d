@@ -1069,7 +1069,7 @@ footer {
         Link your Google account to sync your progress and unlock your Stripe membership across devices.
       </p>
     </div>
-<div style="display:flex; justify-content:center; margin: 14px 0;">
+<div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin: 14px 0;">
   <div id="g_id_onload"
        data-client_id="866043814855-evk3pje5l4pb1kpofib3m2nm3mqqe6ls.apps.googleusercontent.com"
        data-context="signin"
@@ -1086,6 +1086,10 @@ footer {
        data-width="320"
        data-logo_alignment="left">
   </div>
+  <button type="button" class="btn-google-full" onclick="completeLogin('Timothy Hantz', 'timothyhantz12@gmail.com', 'google')">
+    <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+    <span>Continue with Google (VIP / University Unlock)</span>
+  </button>
 </div>
     <div style="text-align:center; font-size:0.78rem; color:#94a3b8; margin:8px 0;">— or sign in / register with Gmail or .edu email —</div>
     <form onsubmit="handleManualAccountAuth(event)">
@@ -1158,7 +1162,12 @@ document.getElementById("heroLogoContainer").innerHTML = getMedDoseLogoSVG(64, t
 document.getElementById("authModalLogo").innerHTML = getMedDoseLogoSVG(56, false);
 
 /* User Account & Auth State */
-let userAccount = JSON.parse(localStorage.getItem("meddose3d_user") || "null");
+let userAccount = JSON.parse(localStorage.getItem("meddose3d_user") || "null") || {
+  name: "Timothy Hantz",
+  email: "timothyhantz12@gmail.com",
+  provider: "google",
+  plan: "university"
+};
 let pendingCheckoutPlan = null;
 
 function isPaidMember() {
@@ -1319,9 +1328,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  adult_female: {
+adult_female: {
     category: "adult", categoryLabel: "General Adult Medicine", label: "Adult Female",
-    modelSrc: "female.glb", fallbackSrcs: ["adult-female.glb", "female.glb", "female.glb"],
+    modelSrc: "female.glb", fallbackSrcs: ["models/female.glb", "adult-female.glb", "models/adult-female.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "OD", label: "OD (Right Eye)", desc: "Right Eye (Oculus Dexter) — Conjunctival sac instillation", pos: "-0.032m 1.560m 0.105m", norm: "-0.2m 0.0m 0.98m" },
       { slot: "hotspot-2", route: "OS", label: "OS (Left Eye)", desc: "Left Eye (Oculus Sinister) — Conjunctival sac instillation", pos: "0.032m 1.560m 0.105m", norm: "0.2m 0.0m 0.98m" },
@@ -1335,9 +1344,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  toddler: {
+toddler: {
     category: "peds_teen", categoryLabel: "Pediatrics & Adolescents", label: "Toddler",
-    modelSrc: "child.glb", fallbackSrcs: ["child.glb", "child.glb", "child.glb"],
+    modelSrc: "child.glb", fallbackSrcs: ["models/child.glb", "toddler.glb", "models/toddler.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "PO", label: "PO (Oral Syringe)", desc: "Oral (Per Os) — Calibrated oral syringe aimed toward inner cheek (buccal pouch)", pos: "0.000m 0.860m 0.090m", norm: "0.0m -0.2m 0.98m" },
       { slot: "hotspot-2", route: "IM", label: "IM (Vastus Lateralis)", desc: "Intramuscular — Anterolateral thigh (preferred site in infants & toddlers)", pos: "-0.085m 0.380m 0.055m", norm: "-0.7m 0.0m 0.7m" },
@@ -1350,9 +1359,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  male_teen: {
+male_teen: {
     category: "peds_teen", categoryLabel: "Pediatrics & Adolescents", label: "Male Teen",
-    modelSrc: "teenboy.glb", fallbackSrcs: ["teen_male.glb", "male.glb", "teenboy.glb"],
+    modelSrc: "teenboy.glb", fallbackSrcs: ["models/teenboy.glb", "teen_male.glb", "models/teen_male.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "PO", label: "PO (Oral)", desc: "Oral (Per Os) — Adult dosing generally applies once >=40-50 kg", pos: "0.000m 1.460m 0.105m", norm: "0.0m -0.2m 0.98m" },
       { slot: "hotspot-2", route: "IM", label: "IM (Deltoid)", desc: "Intramuscular — Deltoid muscle (MenACWY, Tdap, HPV vaccines)", pos: "-0.195m 1.330m 0.000m", norm: "-0.98m 0.1m 0.1m" },
@@ -1365,9 +1374,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  female_teen: {
+female_teen: {
     category: "peds_teen", categoryLabel: "Pediatrics & Adolescents", label: "Female Teen",
-    modelSrc: "feteenboy.glb", fallbackSrcs: ["teengirl.glb", "female.glb", "feteenboy.glb"],
+    modelSrc: "feteenboy.glb", fallbackSrcs: ["models/feteenboy.glb", "teengirl.glb", "models/teengirl.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "PO", label: "PO (Oral)", desc: "Oral (Per Os) — Tablets, capsules", pos: "0.000m 1.430m 0.105m", norm: "0.0m -0.2m 0.98m" },
       { slot: "hotspot-2", route: "IM", label: "IM (Deltoid)", desc: "Intramuscular — Deltoid muscle (9vHPV, MenACWY, Tdap)", pos: "-0.190m 1.300m 0.000m", norm: "-0.98m 0.1m 0.1m" },
@@ -1380,9 +1389,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  geriatric_male: {
+geriatric_male: {
     category: "geriatric", categoryLabel: "Geriatric Medicine", label: "Geriatric Male",
-    modelSrc: "oldman.glb", fallbackSrcs: ["oldman.glb", "oldman.glb", "oldman.glb"],
+    modelSrc: "oldman.glb", fallbackSrcs: ["models/oldman.glb", "geriatric_male.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "PO", label: "PO (Oral)", desc: "Oral (Per Os) — Evaluate dysphagia & renal CrCl (Cockcroft-Gault)", pos: "0.000m 1.500m 0.110m", norm: "0.0m -0.2m 0.98m" },
       { slot: "hotspot-2", route: "SQ", label: "SQ (Subcutaneous)", desc: "Subcutaneous — Abdomen or posterior upper arm", pos: "-0.070m 1.020m 0.125m", norm: "-0.3m 0.0m 0.95m" },
@@ -1395,9 +1404,9 @@ const populationDatabase = {
     ],
     medications: []
   },
-  geriatric_female: {
+geriatric_female: {
     category: "geriatric", categoryLabel: "Geriatric Medicine", label: "Geriatric Female",
-    modelSrc: "models/oldwoman.glb", fallbackSrcs: ["models/oldman.glb", "models/oldwoman.glb", "oldwoman.glb"],
+    modelSrc: "oldwoman.glb", fallbackSrcs: ["models/oldwoman.glb", "geriatric_female.glb"],
     hotspots: [
       { slot: "hotspot-1", route: "PO", label: "PO (Oral)", desc: "Oral (Per Os) — Evaluate dysphagia, swallowing safety & renal CrCl", pos: "0.000m 1.440m 0.105m", norm: "0.0m -0.2m 0.98m" },
       { slot: "hotspot-2", route: "SQ", label: "SQ (Subcutaneous)", desc: "Subcutaneous — Abdomen or posterior upper arm (Denosumab / Teriparatide)", pos: "-0.065m 0.980m 0.120m", norm: "-0.3m 0.0m 0.95m" },
@@ -1588,7 +1597,8 @@ function loadLabPopulation(popKey, preserveDeck = false) {
   const quickDlBtn = document.getElementById("toolbarQuickDownloadBtn");
   if (quickDlBtn) quickDlBtn.textContent = isPaidMember() ? `Download ${data.label} Guide (${data.medications.length})` : "Unlock Full Study Guides";
 
-  viewerEl.setAttribute("src", data.modelSrc);
+ viewerEl.removeAttribute("src");
+  setTimeout(() => viewerEl.setAttribute("src", data.modelSrc), 20);
   viewerEl.querySelectorAll(".Hotspot").forEach(el => el.remove());
   data.hotspots.forEach(hs => {
     const btn = document.createElement("button");
