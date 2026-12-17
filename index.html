@@ -1140,7 +1140,7 @@ function getMedDoseLogoSVG(size, isDarkBg) {
   const navy = isDarkBg ? "#ffffff" : "#16325c";
   const fillMid = isDarkBg ? "#1e4682" : "#0ea5e9";
   const badgeBg = isDarkBg ? "rgba(15, 37, 71, 0.85)" : "#f8f7f2";
-  return `
+return `
   <svg width="${size}" height="${size}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
     <circle cx="60" cy="60" r="55" fill="${badgeBg}" stroke="${outerRing}" stroke-width="5"/>
     <circle cx="60" cy="60" r="47" stroke="${fillMid}" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
@@ -1149,7 +1149,7 @@ function getMedDoseLogoSVG(size, isDarkBg) {
     <path d="M60 28 C46 20, 28 22, 22 30 C32 32, 46 32, 60 35 C74 32, 88 32, 98 30 C92 22, 74 20, 60 28 Z" fill="${outerRing}"/>
     <path d="M47 42 C40 48, 76 54, 72 64 C68 72, 44 74, 52 84" stroke="${fillMid}" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M73 42 C80 48, 44 54, 48 64 C52 72, 76 74, 68 84" stroke="${outerRing}" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <rect x="36" y="45" width="48" height="34" rx="8" fill="${badgeBg}" stroke="${navy}" stroke-width="2.5"/>
+  <rect x="36" y="45" width="48" height="34" rx="8" fill="${badgeBg}" stroke="${navy}" stroke-width="2.5"/>
     <text x="60" y="70" text-anchor="middle" font-size="25" font-weight="900" fill="${navy}" font-family="'Segoe UI', Arial, sans-serif" letter-spacing="-1">Rx</text>
   </svg>`;
 }
@@ -1239,7 +1239,7 @@ function openCheckoutModal(planId, title, priceLabel) {
   pendingCheckoutPlan = { id: planId, title, priceLabel };
   document.getElementById("checkoutPlanTitle").textContent = `${title} — ${priceLabel}`;
   document.getElementById("checkoutPlanSubtitle").textContent = "Your membership links directly to your Google account for instant access across all 7 patient populations (460+ drugs each).";
-  document.getElementById("checkoutAccountSummary").innerHTML = `
+document.getElementById("checkoutAccountSummary").innerHTML = `
     <div><strong>Linked Account:</strong> ${userAccount.name} (${userAccount.email})</div>
     <div style="margin-top:4px;"><strong>Selected Plan:</strong> ${title} (${priceLabel})</div>`;
   document.getElementById("checkoutModal").classList.add("open");
@@ -1470,7 +1470,7 @@ heroShowcaseEl.addEventListener("error", () => {
 function initHeroShowcase() {
   const dotsWrap = document.getElementById("showcaseDots");
   dotsWrap.innerHTML = populationKeys.map((k, i) =>
-    `<button class="s-dot ${i === 0 ? 'active' : ''}" onclick="setShowcasePopulation(${i})">${populationDatabase[k].label}</button>`
+    `<button class="s-dot ${i === 0 ? "active" : ""}" onclick="setShowcasePopulation(${i})">${populationDatabase[k].label}</button>`
   ).join("");
   setInterval(() => { showcaseIdx = (showcaseIdx + 1) % populationKeys.length; setShowcasePopulation(showcaseIdx); }, 4500);
 }
@@ -1489,10 +1489,10 @@ function switchView(viewName) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   const navBtn = document.getElementById("nav-" + viewName);
   if (navBtn) navBtn.classList.add("active");
-  if (viewName === "lab") { checkEducationalAcknowledgment(); loadLabPopulation(appState.population); }
+  if (viewName === "lab") { checkEducationalAcknowledgment(); loadLabPopulation(appState.population, true); }
 }
 
-function openLab(mode, popKey) {
+function openLab(mode, popKey, preserveDeck = false) {
   const targetPop = popKey || appState.population;
   if (targetPop !== "adult_male" && !isPaidMember()) {
     promptUpgradeForLockedFeature(`${populationDatabase[targetPop].label} 3D Study Module (${populationDatabase[targetPop].medications.length} Drugs)`);
@@ -1501,13 +1501,18 @@ function openLab(mode, popKey) {
   appState.labMode = mode || "tray";
   appState.population = targetPop;
   document.getElementById("labCategorySelect").value = "all";
-  filterPopulationByCategory("all", appState.population);
-  switchView("lab");
+  filterPopulationByCategory("all", appState.population, preserveDeck);
+  document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-lab").classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const navBtn = document.getElementById("nav-lab");
+  if (navBtn) navBtn.classList.add("active");
+  checkEducationalAcknowledgment();
   document.querySelectorAll(".lab-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === appState.labMode));
   renderLabSidebar();
 }
 
-function filterPopulationByCategory(cat, preferredPop = null) {
+function filterPopulationByCategory(cat, preferredPop = null, preserveDeck = false) {
   const sel = document.getElementById("labPopulationSelect");
   const filtered = populationKeys.filter(k => cat === "all" || populationDatabase[k].category === cat);
   sel.innerHTML = filtered.map(k => {
@@ -1517,7 +1522,8 @@ function filterPopulationByCategory(cat, preferredPop = null) {
   }).join("");
   const nextPop = preferredPop && filtered.includes(preferredPop) ? preferredPop : filtered[0];
   sel.value = nextPop;
-  loadLabPopulation(nextPop);
+  loadLabPopulation(nextPop, preserveDeck);
+}
 }
 
 function setLabMode(mode, btnEl) {
@@ -1564,15 +1570,18 @@ viewerEl.addEventListener("error", () => {
 });
 function resetViewerCamera() { viewerEl.cameraOrbit = "0deg 75deg auto"; viewerEl.fieldOfView = "auto"; }
 
-function loadLabPopulation(popKey) {
+function loadLabPopulation(popKey, preserveDeck = false) {
   if (popKey !== "adult_male" && !isPaidMember()) {
     document.getElementById("labPopulationSelect").value = appState.population;
     promptUpgradeForLockedFeature(`${populationDatabase[popKey].label} 3D Study Module`);
     return;
   }
+  const changingPop = appState.population !== popKey;
   appState.population = popKey;
-  appState.caseIdx = 0;
-  appState.customSelectedIndices = null;
+  if (changingPop || !preserveDeck) {
+    appState.caseIdx = 0;
+    appState.customSelectedIndices = null;
+  }
   mainFallbackStep = 0;
   const data = populationDatabase[popKey];
   document.getElementById("modelStatusPill").textContent = `Loading ${data.label} (${data.medications.length} Drugs)...`;
@@ -1630,7 +1639,7 @@ function handle3DHotspotClick(hs, btnEl) {
     appState.answered = true;
     appState.total++;
     const fb = document.getElementById("labFeedback");
-    if (appState.selectedTrayForm === med.dosageForm && hs.route === med.route) {
+if (appState.selectedTrayForm === med.dosageForm && hs.route === med.route) {
       appState.score++;
       btnEl.classList.add("correct");
       fb.className = "feedback-box show ok";
@@ -1669,6 +1678,18 @@ function prevLabCase() { const d = getActiveStudyDeck(); appState.caseIdx = (app
 function updateLabScore() { document.getElementById("labScore").textContent = appState.score; document.getElementById("labTotal").textContent = appState.total; }
 
 /* ==================== SIDEBAR & CUSTOM DECK BUILDER ==================== */
+function inspectSingleDrugIn3D(idx) {
+  if (!isPaidMember() && idx >= 5) {
+    promptUpgradeForLockedFeature("All 460+ Medications in 3D");
+    return;
+  }
+  appState.customSelectedIndices = [idx];
+  appState.onlyTop200 = false;
+  appState.deckLimit = "all";
+  appState.caseIdx = 0;
+  openLab("tray", appState.population, true);
+}
+
 function toggleDrugInCustomDeck(idx) {
   if (!isPaidMember()) { promptUpgradeForLockedFeature("Custom Medication Selection"); renderDrugPickerList(); return; }
   if (!appState.customSelectedIndices) appState.customSelectedIndices = [idx];
@@ -1702,7 +1723,7 @@ function renderDrugPickerList() {
       return m.name.toLowerCase().includes(q) || m.drugClass.toLowerCase().includes(q) || m.route.toLowerCase().includes(q);
     });
 
-  const selectedCount = !paid ? 5 : (appState.customSelectedIndices ? appState.customSelectedIndices.length : filtered.length);
+const selectedCount = !paid ? 5 : (appState.customSelectedIndices ? appState.customSelectedIndices.length : filtered.length);
   if (countEl) countEl.textContent = paid ? `Showing ${filtered.length} drugs (${selectedCount} active in study deck)` : `Free Starter Plan: 5 of ${allMeds.length} drugs unlocked`;
 
   listEl.innerHTML = filtered.slice(0, 150).map(({ m, idx }) => {
@@ -1712,13 +1733,16 @@ function renderDrugPickerList() {
     const topTag = m.isTop200 ? `<span class="top200-tag">Top 300</span>` : "";
     const deaTag = m.deaSchedule && m.deaSchedule !== "Rx" && m.deaSchedule !== "OTC" ? `<span class="dea-tag">${m.deaSchedule}</span>` : "";
     return `
-    <label class="drug-pick-row" style="${locked ? 'opacity:0.65;' : ''}">
-      <input type="checkbox" ${checked ? "checked" : ""} ${locked ? "disabled" : ""} onchange="toggleDrugInCustomDeck(${idx})" />
-      <div style="flex:1;">
-        <strong style="color:#f8fafc;">${m.name}</strong>${topTag}${deaTag}
-        <div style="font-size:0.74rem; color:#94a3b8;">${m.drugClass} • Route: <span style="color:#38bdf8;">${m.route}</span></div>
-      </div>
-    </label>`;
+    <div class="drug-pick-row" style="${locked ? 'opacity:0.65;' : ''}">
+      <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;">
+        <input type="checkbox" ${checked ? "checked" : ""} ${locked ? "disabled" : ""} onchange="toggleDrugInCustomDeck(${idx})" />
+        <div style="flex:1;">
+          <strong style="color:#f8fafc;">${m.name}</strong>${topTag}${deaTag}
+          <div style="font-size:0.74rem; color:#94a3b8;">${m.drugClass} • Route: <span style="color:#38bdf8;">${m.route}</span></div>
+        </div>
+      </label>
+      <button type="button" class="deck-btn" style="padding:4px 8px; font-size:0.74rem; white-space:nowrap;" onclick="inspectSingleDrugIn3D(${idx})">Look in 3D →</button>
+    </div>`;
   }).join("") + (filtered.length > 150 ? `<div style="text-align:center; font-size:0.76rem; color:#94a3b8; padding:6px;">Showing first 150 matches — refine search to filter all ${allMeds.length} drugs.</div>` : "");
 }
 
@@ -1766,7 +1790,7 @@ function renderLabSidebar() {
       <div style="font-size:0.78rem; color:#e0f2fe;">
         <strong>Free Starter Mode:</strong> 5 of ${data.medications.length} Adult Male cases unlocked. Upgrade for all 7 populations (460+ drugs each).
       </div>
-      <button class="btn-hero-gold" style="padding:6px 12px; font-size:0.76rem; white-space:nowrap;" onclick="promptUpgradeForLockedFeature('All 7 Patient Populations (460+ Drugs Each)')">Upgrade</button>
+     <button class="btn-hero-gold" style="width:100%; padding:10px; font-size:0.86rem; margin-top:8px;" onclick="openLab('tray', '${appState.population}', true)">Practice Selected Deck on 3D Model →</button>
     </div>` : "";
 
   if (!med) {
@@ -2471,7 +2495,6 @@ function downloadStudyGuide(popKey, onlyActiveDeck = false) {
         routeFull: `${effectiveRoute} — ${spot.desc}`,
         scenario: `Study Prompt: Select the ${effectiveForm} dosage form from the Study Supply Tray and place ${name} on the ${pop.label} ${effectiveRoute} landmark.`,
         rationale: `${isTop300Flag ? "[Top 300 Pharmacy Drug] " : ""}Board-Prep Focus (${pop.label}): Master brand/generic identity, DEA schedule (${deaSchedule}), administration site, and boxed warnings.`,
-        contraindicationSummary: contra,
         contraQuestion: `Which contraindication, FDA Black Box Warning, or counseling rule applies to ${name}?`,
         contraOptions: [
           contra,
